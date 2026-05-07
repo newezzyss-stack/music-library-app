@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { api } from '../api/client'
+import { useToast } from '../context/ToastContext'
+import Spinner from '../components/Spinner'
 
 function formatDuration(seconds) {
   const m = Math.floor(seconds / 60)
@@ -23,6 +25,8 @@ export default function Tracks() {
 
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
+
+  const { showToast } = useToast()
 
   const fetchTracks = useCallback(async () => {
     setLoading(true)
@@ -113,8 +117,10 @@ export default function Tracks() {
       }
       if (modal.mode === 'add') {
         await api.post('/tracks', payload)
+        showToast('Track added successfully.')
       } else {
         await api.put(`/tracks/${modal.track.id}`, payload)
+        showToast('Track updated.')
       }
       closeModal()
       fetchTracks()
@@ -129,10 +135,11 @@ export default function Tracks() {
     setDeleting(true)
     try {
       await api.delete(`/tracks/${deleteTarget.id}`)
+      showToast('Track deleted.')
       setDeleteTarget(null)
       fetchTracks()
     } catch (err) {
-      console.error(err)
+      showToast(err.message || 'Could not delete track.', 'error')
     } finally {
       setDeleting(false)
     }
@@ -178,7 +185,7 @@ export default function Tracks() {
       </div>
 
       {loading ? (
-        <div className="text-center py-20 text-gray-400">Loading...</div>
+        <Spinner />
       ) : tracks.length === 0 ? (
         <div className="text-center py-20 text-gray-400">
           No tracks found.{search && ' Try a different search term.'}

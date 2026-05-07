@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { api } from '../api/client'
+import { useToast } from '../context/ToastContext'
+import Spinner from '../components/Spinner'
 
 export default function Artists() {
   const [artists, setArtists] = useState([])
@@ -15,6 +17,8 @@ export default function Artists() {
 
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
+
+  const { showToast } = useToast()
 
   const fetchArtists = useCallback(async () => {
     setLoading(true)
@@ -73,8 +77,10 @@ export default function Artists() {
     try {
       if (modal.mode === 'add') {
         await api.post('/artists', form)
+        showToast('Artist added successfully.')
       } else {
         await api.put(`/artists/${modal.artist.id}`, form)
+        showToast('Artist updated.')
       }
       closeModal()
       fetchArtists()
@@ -89,10 +95,11 @@ export default function Artists() {
     setDeleting(true)
     try {
       await api.delete(`/artists/${deleteTarget.id}`)
+      showToast('Artist deleted.')
       setDeleteTarget(null)
       fetchArtists()
     } catch (err) {
-      console.error(err)
+      showToast(err.message || 'Could not delete artist.', 'error')
     } finally {
       setDeleting(false)
     }
@@ -137,7 +144,7 @@ export default function Artists() {
       </div>
 
       {loading ? (
-        <div className="text-center py-20 text-gray-400">Loading...</div>
+        <Spinner />
       ) : artists.length === 0 ? (
         <div className="text-center py-20 text-gray-400">
           No artists found.{search && ' Try a different search term.'}
@@ -179,7 +186,6 @@ export default function Artists() {
             <h2 className="text-lg font-bold text-green-900 mb-4">
               {modal.mode === 'add' ? 'Add Artist' : 'Edit Artist'}
             </h2>
-
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
@@ -205,14 +211,12 @@ export default function Artists() {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400"
                 />
               </div>
-
               {formError && (
                 <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-3 py-2">
                   {formError}
                 </p>
               )}
             </div>
-
             <div className="flex gap-3 mt-6">
               <button
                 onClick={closeModal}

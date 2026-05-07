@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { api } from '../api/client'
+import { useToast } from '../context/ToastContext'
+import Spinner from '../components/Spinner'
 
 export default function Albums() {
   const [albums, setAlbums] = useState([])
@@ -16,6 +18,8 @@ export default function Albums() {
 
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
+
+  const { showToast } = useToast()
 
   const fetchAlbums = useCallback(async () => {
     setLoading(true)
@@ -85,8 +89,10 @@ export default function Albums() {
       }
       if (modal.mode === 'add') {
         await api.post('/albums', payload)
+        showToast('Album added successfully.')
       } else {
         await api.put(`/albums/${modal.album.id}`, payload)
+        showToast('Album updated.')
       }
       closeModal()
       fetchAlbums()
@@ -101,10 +107,11 @@ export default function Albums() {
     setDeleting(true)
     try {
       await api.delete(`/albums/${deleteTarget.id}`)
+      showToast('Album deleted.')
       setDeleteTarget(null)
       fetchAlbums()
     } catch (err) {
-      console.error(err)
+      showToast(err.message || 'Could not delete album.', 'error')
     } finally {
       setDeleting(false)
     }
@@ -149,7 +156,7 @@ export default function Albums() {
       </div>
 
       {loading ? (
-        <div className="text-center py-20 text-gray-400">Loading...</div>
+        <Spinner />
       ) : albums.length === 0 ? (
         <div className="text-center py-20 text-gray-400">
           No albums found.{search && ' Try a different search term.'}
