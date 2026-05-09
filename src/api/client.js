@@ -17,8 +17,15 @@ async function request(path, options = {}) {
   })
 
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ message: 'Request failed' }))
-    throw new Error(error.message || `HTTP ${res.status}`)
+    const text = await res.text()
+    let message = `HTTP ${res.status}`
+    try {
+      const json = JSON.parse(text)
+      message = json.message || json.title || json.detail || (typeof json === 'string' ? json : text) || message
+    } catch {
+      message = text || message
+    }
+    throw new Error(message)
   }
 
   const text = await res.text()

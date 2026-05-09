@@ -129,30 +129,32 @@ export default function Albums() {
         </button>
       </div>
 
-      <div className="flex gap-3 mb-6">
+      <div className="mb-6 space-y-2">
         <input
           type="text"
           placeholder="Search albums..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 focus:outline-none focus:ring-2 focus:ring-green-400"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
         />
-        <select
-          value={sortBy}
-          onChange={e => setSortBy(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
-        >
-          <option value="title">Sort: Title</option>
-          <option value="releaseYear">Sort: Year</option>
-        </select>
-        <select
-          value={order}
-          onChange={e => setOrder(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
-        >
-          <option value="asc">A → Z</option>
-          <option value="desc">Z → A</option>
-        </select>
+        <div className="flex gap-2">
+          <select
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value)}
+            className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+          >
+            <option value="title">Sort: Title</option>
+            <option value="releaseYear">Sort: Year</option>
+          </select>
+          <select
+            value={order}
+            onChange={e => setOrder(e.target.value)}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+          >
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
       </div>
 
       {loading ? (

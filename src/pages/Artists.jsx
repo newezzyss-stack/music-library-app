@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { api } from '../api/client'
 import { useToast } from '../context/ToastContext'
 import Spinner from '../components/Spinner'
+import countries from '../data/countries'
 
 export default function Artists() {
   const [artists, setArtists] = useState([])
@@ -117,30 +118,32 @@ export default function Artists() {
         </button>
       </div>
 
-      <div className="flex gap-3 mb-6">
+      <div className="mb-6 space-y-2">
         <input
           type="text"
           placeholder="Search artists..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 focus:outline-none focus:ring-2 focus:ring-green-400"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
         />
-        <select
-          value={sortBy}
-          onChange={e => setSortBy(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
-        >
-          <option value="name">Sort: Name</option>
-          <option value="country">Sort: Country</option>
-        </select>
-        <select
-          value={order}
-          onChange={e => setOrder(e.target.value)}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
-        >
-          <option value="asc">A → Z</option>
-          <option value="desc">Z → A</option>
-        </select>
+        <div className="flex gap-2">
+          <select
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value)}
+            className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+          >
+            <option value="name">Sort: Name</option>
+            <option value="country">Sort: Country</option>
+          </select>
+          <select
+            value={order}
+            onChange={e => setOrder(e.target.value)}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+          >
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
       </div>
 
       {loading ? (
@@ -201,15 +204,17 @@ export default function Artists() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Country</label>
-                <input
-                  type="text"
+                <select
                   name="country"
                   value={form.country}
                   onChange={handleFormChange}
-                  maxLength={100}
-                  placeholder="Country of origin"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400"
-                />
+                >
+                  <option value="">Select a country</option>
+                  {countries.map(c => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
               </div>
               {formError && (
                 <p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-3 py-2">
